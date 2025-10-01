@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Zıt Anlamlı Kelimeler Testi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0f2f5; /* Açık gri arka plan */
+        }
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem 2rem;
+            position: relative;
+            border: 1px solid #e5e7eb;
+        }
+        .progress-bar {
+            background-color: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+            height: 12px;
+        }
+        .progress-bar-fill {
+            background-color: #facc15; /* Sarı */
+            transition: width 0.3s ease-in-out;
+        }
+        .lined-paper {
+            background-color: #fff;
+            background-image: repeating-linear-gradient(to bottom, #e7eaf3 0px, #e7eaf3 1px, transparent 1px, transparent 2.5rem);
+            background-size: 100% 2.5rem;
+            padding: 2rem 1.5rem 2rem 3.5rem; /* Sol boşluğu artırdık */
+            border-radius: 12px;
+            border: 1px solid #d1d5db;
+            position: relative;
+            line-height: 2.5rem;
+        }
+        /* Defterin kırmızı kenar çizgisi */
+        .lined-paper::before {
+            content: '';
+            position: absolute;
+            top: 1rem;
+            bottom: 1rem;
+            left: 2.5rem; /* Çizgiyi sağa kaydırdık */
+            width: 2px;
+            background-color: #ef4444; /* Kırmızı */
+            border-radius: 2px;
+        }
+        .option-button {
+            transition: all 0.2s ease-in-out;
+            border-radius: 12px;
+            font-weight: 600;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            border-width: 2px;
+            border-color: #d1d5db;
+        }
+        .option-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        /* Seçim sonrası durumlar için stiller */
+        .option-button.correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+        .option-button.incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+        .feedback-popup {
+            animation: fadeInOut 1.5s forwards;
+        }
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            10%, 90% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .star {
+            font-size: 3.5rem;
+            color: #e5e7eb;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        .star.filled {
+            color: #facc15;
+            transform: scale(1.3) rotate(15deg);
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="quiz-container w-full max-w-2xl">
+        <!-- Başlık ve İlerleme Çubuğu -->
+        <header class="mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-4">4. Sınıf Zıt Anlamlı Kelimeler</h1>
+            <div class="flex justify-between items-center text-gray-600 mb-2">
+                 <div id="lives-container" class="flex space-x-1 text-2xl">
+                    <!-- Canlar buraya gelecek -->
+                </div>
+                <span id="question-counter" class="font-semibold text-sm">Soru 1 / 12</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-bar-fill" class="h-full progress-bar-fill" style="width: 0%;"></div>
+            </div>
+        </header>
+
+        <!-- Soru Alanı -->
+        <main id="question-area">
+            <div class="lined-paper mb-6">
+                <div id="question-text" class="text-lg md:text-xl text-gray-900 min-h-[5rem] flex items-center font-semibold"></div>
+            </div>
+            <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Seçenekler buraya gelecek -->
+            </div>
+        </main>
+
+        <!-- Sonuç Ekranı -->
+        <div id="result-screen" class="hidden text-center py-8">
+            <h2 id="result-title" class="text-4xl font-bold mb-4 text-gray-800">Test Bitti!</h2>
+            <div id="star-rating" class="flex justify-center my-8">
+                <!-- Yıldızlar buraya gelecek -->
+            </div>
+            <p id="score-text" class="text-xl mb-8 text-gray-700"></p>
+            <button id="restart-button" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-10 py-3 rounded-full text-xl transition-transform duration-200 hover:scale-105">Yeniden Başla</button>
+        </div>
+    </div>
+
+    <!-- Doğru/Yanlış Bildirimi -->
+    <div id="feedback-container" class="fixed inset-0 flex items-center justify-center pointer-events-none">
+        <!-- Bildirim buraya gelecek -->
+    </div>
+
+    <script>
+        const questionArea = document.getElementById('question-area');
+        const questionText = document.getElementById('question-text');
+        const optionsGrid = document.getElementById('options-grid');
+        const livesContainer = document.getElementById('lives-container');
+        const resultScreen = document.getElementById('result-screen');
+        const scoreText = document.getElementById('score-text');
+        const starRating = document.getElementById('star-rating');
+        const restartButton = document.getElementById('restart-button');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+        const questionCounter = document.getElementById('question-counter');
+
+        const questions = [
+            { question: '"Siyah" kelimesinin zıt anlamlısı hangisidir?', options: ['Kara', 'Koyu', 'Beyaz', 'Gri'], answer: 'Beyaz' },
+            { question: '"Sıcak" kelimesinin zıt anlamlısı hangisidir?', options: ['Ilık', 'Soğuk', 'Kaynar', 'Serin'], answer: 'Soğuk' },
+            { question: '"Cesur bir çocuktu." cümlesindeki "cesur" kelimesinin zıt anlamlısı nedir?', options: ['Yürekli', 'Kahraman', 'Atılgan', 'Korkak'], answer: 'Korkak' },
+            { question: 'Aşağıdaki kelime çiftlerinden hangisi zıt anlamlı değildir?', options: ['İleri - Geri', 'Hızlı - Yavaş', 'Hızlı - Süratli', 'Açık - Kapalı'], answer: 'Hızlı - Süratli' },
+            { question: '"Geniş" kelimesinin zıt anlamlısı hangisidir?', options: ['Büyük', 'Dar', 'Uzun', 'Kısa'], answer: 'Dar' },
+            { question: '"İyi" kelimesinin zıt anlamlısı aşağıdakilerden hangisidir?', options: ['Güzel', 'Harika', 'Kötü', 'Çirkin'], answer: 'Kötü' },
+            { question: '"Aç" kelimesinin zıt anlamlısı hangisidir?', options: ['Yemek', 'Susuz', 'Tok', 'İştahlı'], answer: 'Tok' },
+            { question: '"Savaş" kelimesinin zıt anlamlısı hangisidir?', options: ['Kavga', 'Barış', 'Ordu', 'Mücadele'], answer: 'Barış' },
+            { question: '"Pahalı" kelimesinin zıt anlamlısı hangisidir?', options: ['Değerli', 'Ucuz', 'Bedava', 'Eski'], answer: 'Ucuz' },
+            { question: '"Ağır" kelimesinin zıt anlamlısı hangisidir?', options: ['Hafif', 'Kilo', 'Ton', 'Büyük'], answer: 'Hafif' },
+            { question: '"Zengin" kelimesinin zıt anlamlısı hangisidir?', options: ['Varlıklı', 'Paralı', 'Cimri', 'Fakir'], answer: 'Fakir' },
+            { question: '"Gece" kelimesinin zıt anlamlısı hangisidir?', options: ['Akşam', 'Karanlık', 'Gündüz', 'Sabah'], answer: 'Gündüz' }
+        ];
+
+        let currentQuestionIndex;
+        let score;
+        let lives;
+        let shuffledQuestions;
+        
+        const optionColors = [
+            { border: 'border-rose-400', text: 'text-rose-600' },
+            { border: 'border-sky-400', text: 'text-sky-600' },
+            { border: 'border-emerald-400', text: 'text-emerald-600' },
+            { border: 'border-amber-400', text: 'text-amber-600' }
+        ];
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            lives = 4;
+            shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+            updateLivesDisplay();
+            document.getElementById('quiz-container').querySelector('header').classList.remove('hidden');
+            resultScreen.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            if (currentQuestionIndex >= shuffledQuestions.length || lives <= 0) {
+                endGame();
+                return;
+            }
+            const progressPercentage = ((currentQuestionIndex) / shuffledQuestions.length) * 100;
+            progressBarFill.style.width = `${progressPercentage}%`;
+            questionCounter.textContent = `Soru ${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+
+            const questionData = shuffledQuestions[currentQuestionIndex];
+            questionText.textContent = questionData.question;
+            optionsGrid.innerHTML = '';
+            
+            const shuffledOptions = [...questionData.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach((option, index) => {
+                const button = document.createElement('button');
+                const colorSet = optionColors[index % optionColors.length];
+                button.textContent = option;
+                button.dataset.option = option;
+                button.className = `option-button p-4 text-lg ${colorSet.border} ${colorSet.text}`;
+                button.addEventListener('click', () => selectAnswer(button));
+                optionsGrid.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedButton) {
+            const selectedOption = selectedButton.dataset.option;
+            const correctAnswer = shuffledQuestions[currentQuestionIndex].answer;
+            const isCorrect = selectedOption === correctAnswer;
+            
+            Array.from(optionsGrid.children).forEach(btn => {
+                btn.disabled = true;
+                if(btn.dataset.option === correctAnswer) {
+                    btn.classList.add('correct');
+                } else if (btn === selectedButton) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                showFeedback(true);
+            } else {
+                lives--;
+                updateLivesDisplay();
+                showFeedback(false);
+            }
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+            }, 1500);
+        }
+
+        function showFeedback(isCorrect) {
+            const feedbackPopup = document.createElement('div');
+            feedbackPopup.textContent = isCorrect ? '🎉 Harika! 🎉' : '😥 Dikkat! 😥';
+            feedbackPopup.classList.add('feedback-popup', 'text-white', 'text-4xl', 'font-bold', 'py-6', 'px-10', 'rounded-2xl', 'shadow-lg');
+            feedbackPopup.classList.add(isCorrect ? 'bg-green-500' : 'bg-red-500');
+            
+            feedbackContainer.innerHTML = '';
+            feedbackContainer.appendChild(feedbackPopup);
+        }
+
+        function updateLivesDisplay() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                const heart = document.createElement('span');
+                heart.textContent = i < lives ? '❤️' : '🤍';
+                heart.style.opacity = i < lives ? '1' : '0.5';
+                livesContainer.appendChild(heart);
+            }
+        }
+
+        function endGame() {
+            questionArea.classList.add('hidden');
+            document.getElementById('quiz-container').querySelector('header').classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            scoreText.textContent = `Toplam ${shuffledQuestions.length} sorudan ${score} tanesini doğru bildin!`;
+            
+            const percentage = (score / shuffledQuestions.length) * 100;
+            let stars = 0;
+            if (percentage >= 85) stars = 3;
+            else if (percentage >= 50) stars = 2;
+            else if (score > 0) stars = 1;
+            
+            starRating.innerHTML = '';
+            for(let i = 0; i < 3; i++) {
+                const starEl = document.createElement('span');
+                starEl.classList.add('star');
+                starEl.textContent = '★';
+                starRating.appendChild(starEl);
+                 if (i < stars) {
+                    setTimeout(() => starEl.classList.add('filled'), (i + 1) * 300);
+                }
+            }
+        }
+
+        restartButton.addEventListener('click', startGame);
+
+        // Oyunu başlat
+        startGame();
+    </script>
+</body>
+</html>
+
